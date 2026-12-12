@@ -359,6 +359,7 @@
       level = window.BufoLevels[index];
       const brush = background.getContext('2d');
       if (level.scene === 'sunset') window.drawLandscape(brush);
+      else if (level.platforms) window.drawVerticalScene(brush, level);
       else window.drawTrailScene(brush, level);
       restart();
     },
