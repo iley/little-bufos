@@ -19,6 +19,17 @@
   document.querySelectorAll('[data-icon]').forEach(el => icon(el, el.dataset.icon));
   const game = window.BufoGame;
   const levels = window.BufoLevels;
+  const best = levels.map(level => {
+    try { return Number(localStorage.getItem('bufos.best.' + level.scene)) || 0; }
+    catch { return 0; }
+  });
+  function showBest(button, index) {
+    const level = levels[index];
+    const record = best[index] >= level.goal;
+    button.classList.toggle('cleared', record);
+    button.title = level.title + (record ? ' · Best ' + best[index] + '/' + level.total : '');
+    button.setAttribute('aria-label', 'Level ' + (index + 1) + ', ' + button.title);
+  }
   const levelButtons = levels.map((level, index) => {
     const button = document.createElement('button');
     const number = document.createElement('span');
@@ -27,6 +38,7 @@
     const title = document.createElement('span');
     title.textContent = level.title;
     button.append(number, title);
+    showBest(button, index);
     button.onclick = () => {
       if (state.levelIndex !== index) game.loadLevel(index);
     };
@@ -49,6 +61,8 @@
   function refresh(s) {
     if (s.levelIndex !== state?.levelIndex) showLevel(s.levelIndex);
     state = s;
+    get('lost').hidden = !s.lost;
+    get('lost').textContent = s.lost + ' lost';
     get('saved').textContent = String(s.saved).padStart(2,'0');
     get('playText').textContent = s.paused ? 'Play' : 'Pause';
     icon(get('play').firstElementChild, s.paused ? 'play' : 'pause');
@@ -69,9 +83,17 @@
     get('result').hidden = !s.outcome;
     if (s.outcome) {
       const won = s.outcome === 'win';
+      if (won && s.saved > best[s.levelIndex]) {
+        best[s.levelIndex] = s.saved;
+        showBest(levelButtons[s.levelIndex], s.levelIndex);
+        try { localStorage.setItem('bufos.best.' + levels[s.levelIndex].scene, String(s.saved)); }
+        catch { /* Scores remain available for this session. */ }
+      }
       const lastLevel = s.levelIndex === levels.length - 1;
       get('resultTitle').textContent = won ? 'Home sweet home!' : 'Try the crossing again';
-      get('resultBody').textContent = s.saved + ' of ' + s.total + ' Bufos made it home.';
+      get('resultBody').textContent = won
+        ? s.saved + ' of ' + s.total + ' home · Best ' + best[s.levelIndex] + '/' + s.total
+        : s.lost + ' lost · ' + s.goal + ' needed to win';
       get('again').textContent = won ? 'Replay level' : 'Try again';
       get('nextLevel').hidden = !won || lastLevel;
     }
@@ -84,6 +106,14 @@
   get('nextLevel').onclick = () => game.loadLevel(state.levelIndex + 1);
   document.querySelectorAll('[data-job]').forEach(btn => btn.onclick = () => game.setJob(btn.dataset.job));
   const guide = get('guide');
+  const jobs = [...document.querySelectorAll('[data-job]')];
+  document.addEventListener('keydown', event => {
+    if (guide.open || state.outcome || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'p') game.togglePause();
+    else if (key === 'f') game.setSpeed();
+    else if (/^[123]$/.test(key)) jobs[Number(key) - 1].click();
+  });
   let resume = false;
   get('guideBtn').onclick = () => {
     resume = !state.paused && !state.outcome;

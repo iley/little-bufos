@@ -12,6 +12,8 @@
   walkers.src = 'assets/walkers.png';
   const spriteRow = { builder: 1, blocker: 2, jumper: 3 };
   let canvas, ctx, background, notify = () => {}, state, frogs, marks, particles;
+  const STEP = 1 / 120;
+  let accumulator = 0, dirty = true;
   let clock = 0, lastTime = 0, nextSpawn = 0, spawned = 0;
   let cursor = null, audio, frame = 0;
 
@@ -28,7 +30,7 @@
     const sound = state?.sound ?? false;
     state = { paused: true, speed: 1, sound, job: level.supplies.builder ? 'builder' : 'jumper', levelIndex, counts: { ...level.supplies },
       saved: 0, total: level.total, goal: level.goal, lost: 0, outcome: null };
-    frogs = []; marks = []; particles = []; spawned = 0; clock = 0;
+    frogs = []; marks = []; particles = []; spawned = 0; clock = 0; accumulator = 0;
     cursor = null; nextSpawn = 1.35;
     gaps = level.gaps.map(gap => ({ y: GROUND, ...gap, fromLeft: 0, fromRight: 0, triggered: false, lowering: 0 }));
     platforms = level.platforms ?? [
@@ -124,7 +126,8 @@
       }
       if (gap.y !== frog.y) continue;
       const edge = frog.dir > 0 ? gap.left + gap.fromLeft : gap.right - gap.fromRight;
-      if (!crosses(old, frog.x, edge - frog.dir)) continue;
+      // Accept jobs assigned in the last pixel before stepping off the ledge.
+      if ((edge - old) * frog.dir < 0 || (edge - frog.x) * frog.dir > 1) continue;
       if (frog.job === 'builder' && gap.kind === 'timber') {
         frog.motion = 'build'; frog.x = edge - frog.dir; frog.gap = gap;
       } else if (frog.job === 'jumper') {
@@ -204,6 +207,8 @@
       if (!['walk','block','build'].includes(frog.motion)) continue;
       const dx = point.x - frog.x, dy = point.y - (frog.y - 16);
       if (Math.abs(dx) > 21 || Math.abs(dy) > 21) continue;
+      // Keep a blocker selectable when walkers bunch up against it.
+      if (state.job === 'blocker' && frog.motion === 'block' && Math.abs(dx) <= 8) return frog;
       const d = dx * dx + dy * dy * .5;
       if (d < distance) { best = frog; distance = d; }
     }
@@ -220,6 +225,7 @@
     if (state.outcome || event.button > 0) return;
     cursor = point(event);
     const frog = pick(cursor);
+    dirty = true;
     if (!frog) return;
     const job = state.job;
     if (frog.motion === 'block' && job === 'blocker') {
@@ -312,10 +318,10 @@
   }
 
   function textTag(x,y,text) {
-    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+    ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
     const width = Math.ceil(ctx.measureText(text).width) + 10;
     x = Math.max(width/2+2,Math.min(WIDTH-width/2-2,x));
-    ctx.fillStyle = '#29392e'; ctx.fillRect(Math.round(x-width/2), Math.round(y)-11, width, 15);
+    ctx.fillStyle = '#29392e'; ctx.fillRect(Math.round(x-width/2), Math.round(y)-13, width, 18);
     ctx.fillStyle = '#fff3ce'; ctx.fillText(text, Math.round(x), Math.round(y));
   }
 
@@ -343,17 +349,21 @@
     const elapsed = Math.min((now-lastTime)/1000, .08);
     lastTime = now;
     if (!state.paused && !state.outcome) {
-      let remaining = elapsed * state.speed;
-      while (remaining > .00001 && !state.outcome) {
-        const dt = Math.min(remaining, 1/60);
-        tick(dt); remaining -= dt;
+      // Render cadence and fast-forward must not change jump range or collisions.
+      accumulator += elapsed * state.speed;
+      while (accumulator >= STEP && !state.outcome) {
+        tick(STEP);
+        accumulator -= STEP;
       }
+      dirty = true;
     }
+    if (marks.length || particles.length) dirty = true;
     marks.forEach(m => m.life -= elapsed);
     marks = marks.filter(m => m.life > 0);
     for (const p of particles) { p.life -= elapsed; p.x += p.vx*elapsed; p.y += p.vy*elapsed; p.vy += 55*elapsed; }
     particles = particles.filter(p => p.life > 0);
-    draw(); frame = requestAnimationFrame(loop);
+    if (dirty) { draw(); dirty = false; }
+    frame = requestAnimationFrame(loop);
   }
 
   window.BufoGame = {
@@ -363,8 +373,9 @@
       ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
       background = document.createElement('canvas'); background.width = WIDTH; background.height = HEIGHT;
       notify = onChange;
-      canvas.onpointermove = event => { cursor = point(event); };
-      canvas.onpointerleave = () => { cursor = null; };
+      walkers.onload = () => { dirty = true; };
+      canvas.onpointermove = event => { cursor = point(event); dirty = true; };
+      canvas.onpointerleave = () => { cursor = null; dirty = true; };
       canvas.onpointerdown = assign;
       lastTime = performance.now(); this.loadLevel(0); frame = requestAnimationFrame(loop);
     },
@@ -380,7 +391,7 @@
     },
     togglePause() { if (!state.outcome) { state.paused = !state.paused; emit(); } },
     restart,
-    setJob(id) { if (Object.hasOwn(level.supplies,id) && !state.outcome) { state.job = id; emit(); } },
+    setJob(id) { if (Object.hasOwn(level.supplies,id) && level.supplies[id] && !state.outcome) { state.job = id; dirty = true; emit(); } },
     setSpeed() { state.speed = state.speed % 3 + 1; emit(); },
     toggleSound() { state.sound = !state.sound; pip(440,660); emit(); }
   };
