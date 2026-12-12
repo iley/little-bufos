@@ -194,8 +194,9 @@
         box(pole+2,floor-28,5,1,'#ffdb86');
       }
     }
-    if (level.scene === 'harbor') {
-      window.paintHarbor({ box, polygon, random }, level);
+    const paintScene = { harbor: window.paintHarbor, orrery: window.paintObservatory }[level.scene];
+    if (paintScene) {
+      paintScene({ box, polygon, random }, level);
     } else {
       if (cavern) grotto(); else lookout();
       for (const platform of level.platforms) {

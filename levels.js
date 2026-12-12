@@ -66,5 +66,21 @@ window.BufoLevels = [
       { left: 350, right: 436, y: 272, kind: 'timber' },
       { left: 610, right: 756, y: 138, kind: 'drawbridge', lever: 464, leverY: 272, hingeLeft: true }
     ]
+  },
+  {
+    title: 'Starling Observatory', scene: 'orrery', total: 19, goal: 18,
+    spawnY: 94, exitX: 575, exitY: 299,
+    supplies: { builder: 1, blocker: 2, jumper: 2 },
+    start: [106, 146, 182, 223, 257, 288, { x: 810, y: 299, dir: -1 },{ x: 892, y: 299, dir: -1 }],
+    platforms: [
+      { left: 0, right: 308, y: 94 },{ left: 390, right: 674, y: 94 },
+      { left: 232, right: 449, y: 202 },{ left: 563, right: 766, y: 202 },
+      { left: 545, right: 630, y: 299 },{ left: 735, right: 949, y: 299 }
+    ],
+    gaps: [
+      { left: 308, right: 390, y: 94, kind: 'drop' },
+      { left: 449, right: 563, y: 202, kind: 'drawbridge', lever: 493, leverY: 94 },
+      { left: 630, right: 735, y: 299, kind: 'timber' }
+    ]
   }
 ];
