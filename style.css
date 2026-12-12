@@ -10,17 +10,17 @@ dialog,.resultBox{background:var(--panel);color:var(--cream);border:1px solid #6
 @media(min-width:1500px){.wrap:is(main){margin-top:34px}}
 @media(max-width:900px){.wrap{width:calc(100% - 36px)}.job{gap:6px;padding:9px}.job img{width:45px}.jobCopy strong{font-size:14px}.stock{font-size:10px;padding:3px}.stats>div{padding:0 13px}}
 @media(max-width:650px){.wrap{width:calc(100% - 20px)}.top{min-height:62px}.brand{gap:4px}.brand img{width:38px;height:38px}nav button{padding:6px 8px;font-size:12px}.wrap:is(main){margin-top:14px}.hud{min-height:70px;padding:10px}.level h2{font-size:15px}.mini{font-size:8px;gap:2px}.mini svg{width:10px}.stats>div{padding:0 5px}.stats strong{font-size:17px}.transport{padding:8px}.transport button{padding:5px 8px}.jobHead{align-items:flex-start;gap:5px;flex-direction:column}.jobPanel{padding:12px}.jobs{grid-template-columns:1fr;gap:6px}.job{min-height:56px}.job img{height:38px;width:50px}.stock{align-self:center}.jobCopy{gap:2px}.overline{font-size:9px}.jobHead p{font-size:12px}}
-.routeNav{display:flex;gap:6px;margin-bottom:12px}
+.routeNav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .routeNav button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:36px;padding:6px 12px;color:var(--dim);background:var(--panel);font-size:13px}
 .routeNumber{font:11px Pixel,monospace;color:#a49aaa}
 .routeNav button[aria-current=step]{color:var(--cream);background:#403237;border-color:#96745f}
 .routeNav button[aria-current=step] .routeNumber{color:var(--peach)}
-.hud{gap:16px}.level{min-width:0}#levelHint{margin:5px 0 0;color:var(--dim);font-size:13px;line-height:1.35}.stats{flex-shrink:0}
+.hud{gap:16px}.level{min-width:0}.stats{flex-shrink:0}
 .resultActions{display:flex;justify-content:center;gap:8px}.resultActions button{padding:8px 13px;font-weight:bold;font-size:14px;min-height:36px}
 #nextLevel{background:var(--peach);color:#322329;border-color:#ffc69b}#again:has(+ #nextLevel:not([hidden])){color:var(--cream);background:#38333c;border-color:var(--line)}
 @media(max-width:650px){
-  .routeNav{gap:4px;margin-bottom:8px}.routeNav button{flex:1;align-items:flex-start;flex-direction:column;justify-content:center;gap:3px;padding:6px 8px;font-size:12px;line-height:1.15;text-align:left}.routeNumber{font-size:9px}
-  .hud{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}.level{display:contents}.level .overline{grid-column:1;grid-row:1}.level h2{grid-column:1;grid-row:2;margin:0}.stats{grid-column:2;grid-row:1 / 3}#levelHint{grid-column:1 / -1;grid-row:3;font-size:12px;margin:2px 0 0}
+  .routeNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px;margin-bottom:8px}.routeNav button{height:100%;align-items:flex-start;flex-direction:column;justify-content:center;gap:3px;padding:6px 8px;font-size:12px;line-height:1.15;text-align:left}.routeNumber{font-size:9px}
+  .hud{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}.level{display:contents}.level .overline{grid-column:1;grid-row:1}.level h2{grid-column:1;grid-row:2;margin:0}.stats{grid-column:2;grid-row:1 / 3}
   .resultBox{padding:8px 12px;box-shadow:none}.resultBox svg{width:16px;height:16px}.resultBox h2{font-size:15px;margin-top:3px}.resultBox p{font-size:12px;margin:4px 0 7px}.resultActions button{padding:4px 9px;min-height:27px;font-size:12px}
 }
 .job:disabled{opacity:.52;cursor:default;filter:none;transform:none}

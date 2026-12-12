@@ -39,11 +39,11 @@
     levelButtons.forEach((button, i) => button.setAttribute('aria-current', i === index ? 'step' : 'false'));
     get('lvl').textContent = level.title;
     get('levelNumber').textContent = 'LEVEL ' + String(index + 1).padStart(2, '0');
-    get('levelHint').textContent = level.hint;
     get('flock').textContent = level.total;
     get('goal').textContent = level.goal;
-    get('world').setAttribute('aria-label', level.title + '. ' + level.hint);
-    get('guideGoal').textContent = 'Guide at least ' + level.goal + ' of the ' + level.total + ' Bufos to the flag at the cottage in ' + level.title + '.';
+    const objective = 'Guide at least ' + level.goal + ' of the ' + level.total + ' Bufos to the flag.';
+    get('world').setAttribute('aria-label', level.title + '. ' + objective);
+    get('guideGoal').textContent = objective;
     document.title = 'Little Bufos · ' + level.title;
   }
   function refresh(s) {

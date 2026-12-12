@@ -14,7 +14,7 @@
 <main class="wrap">
 <nav class="routeNav" id="routeNav" aria-label="Choose level"></nav>
 <section class="console" aria-labelledby="lvl">
-<div class="hud"><div class="level"><span class="overline"><i></i><span id="levelNumber">LEVEL 01</span></span><h2 id="lvl">Sunset Crossing</h2><p id="levelHint"></p></div>
+<div class="hud"><div class="level"><span class="overline"><i></i><span id="levelNumber">LEVEL 01</span></span><h2 id="lvl">Sunset Crossing</h2></div>
 <div class="stats"><div><span class="mini"><b data-icon="frog"></b>FLOCK</span><strong id="flock">20</strong></div><div><span class="mini"><b data-icon="flag"></b>GOAL</span><strong id="goal">15</strong></div><div><span class="mini"><b data-icon="home"></b>RESCUED</span><strong class="green" id="saved">00</strong></div></div></div>
 <div class="stage"><canvas id="world" width="960" height="360" aria-label="Sunset Crossing. Select a job below, then click a Bufo to assign it."></canvas>
 <div id="result" hidden><div class="resultBox"><span data-icon="flag"></span><h2 id="resultTitle"></h2><p id="resultBody"></p><div class="resultActions"><button id="again">Play again</button><button id="nextLevel" hidden>Next level →</button></div></div></div></div>
@@ -28,6 +28,6 @@
 <button class="job" data-job="jumper" aria-pressed="false"><img src="assets/jumper.png" alt=""><span class="jobCopy"><strong>Jumper</strong><small>Leaps across gaps</small></span><span class="stock">×5</span></button>
 </div></section>
 </main>
-<dialog id="guide"><div class="guideHead"><h2>Field guide</h2><button class="iconBtn" id="close" aria-label="Close field guide">×</button></div><p id="guideGoal"></p><p>Press Play to send the flock on its way. You can pause while assigning jobs.</p>
-<div class="guideRow"><img src="assets/builder.png" alt=""><p><b>Builder</b>Give a Bufo a hammer before it reaches the ravine. Its bridge lets the whole flock cross.</p></div><div class="guideRow"><img src="assets/blocker.png" alt=""><p><b>Blocker</b>Turn passing Bufos around. Click the blocker again with this job selected to let it walk.</p></div><div class="guideRow"><img src="assets/jumper.png" alt=""><p><b>Jumper</b>Give one Bufo the ability to leap short gaps.</p></div><button id="gotIt">Got it</button></dialog>
+<dialog id="guide"><div class="guideHead"><h2>Field guide</h2><button class="iconBtn" id="close" aria-label="Close field guide">×</button></div><p id="guideGoal"></p><p>Press Play to start. You can pause to assign jobs. Bufos climb ladders automatically and keep walking when they land on a lower ledge.</p>
+<div class="guideRow"><img src="assets/builder.png" alt=""><p><b>Builder</b>Builds a wooden bridge that the whole flock can cross.</p></div><div class="guideRow"><img src="assets/blocker.png" alt=""><p><b>Blocker</b>Turn passing Bufos around. Click the blocker again with this job selected to let it walk.</p></div><div class="guideRow"><img src="assets/jumper.png" alt=""><p><b>Jumper</b>Leaps across short gaps in the direction it’s walking.</p></div><button id="gotIt">Got it</button></dialog>
 </body></html>
