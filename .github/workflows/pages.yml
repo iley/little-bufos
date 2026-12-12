@@ -1,0 +1,16 @@
+name: Deploy game to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the production deployment
+        env:
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --output /dev/null --request POST "$PAGES_DEPLOY_HOOK"
