@@ -18,8 +18,36 @@
   }
   document.querySelectorAll('[data-icon]').forEach(el => icon(el, el.dataset.icon));
   const game = window.BufoGame;
+  const levels = window.BufoLevels;
+  const levelButtons = levels.map((level, index) => {
+    const button = document.createElement('button');
+    const number = document.createElement('span');
+    number.className = 'routeNumber';
+    number.textContent = String(index + 1).padStart(2, '0');
+    const title = document.createElement('span');
+    title.textContent = level.title;
+    button.append(number, title);
+    button.onclick = () => {
+      if (state.levelIndex !== index) game.loadLevel(index);
+    };
+    get('routeNav').append(button);
+    return button;
+  });
   let state;
+  function showLevel(index) {
+    const level = levels[index];
+    levelButtons.forEach((button, i) => button.setAttribute('aria-current', i === index ? 'step' : 'false'));
+    get('lvl').textContent = level.title;
+    get('levelNumber').textContent = 'LEVEL ' + String(index + 1).padStart(2, '0');
+    get('levelHint').textContent = level.hint;
+    get('flock').textContent = level.total;
+    get('goal').textContent = level.goal;
+    get('world').setAttribute('aria-label', level.title + '. ' + level.hint);
+    get('guideGoal').textContent = 'Guide at least ' + level.goal + ' of the ' + level.total + ' Bufos to the flag at the cottage in ' + level.title + '.';
+    document.title = 'Little Bufos · ' + level.title;
+  }
   function refresh(s) {
+    if (s.levelIndex !== state?.levelIndex) showLevel(s.levelIndex);
     state = s;
     get('saved').textContent = String(s.saved).padStart(2,'0');
     get('playText').textContent = s.paused ? 'Play' : 'Pause';
@@ -33,14 +61,19 @@
     get('status').classList.toggle('running',!s.paused && !s.outcome);
     document.querySelectorAll('[data-job]').forEach(btn => {
       const job = btn.dataset.job;
+      btn.disabled = levels[s.levelIndex].supplies[job] === 0;
       btn.classList.toggle('active',job === s.job);
       btn.setAttribute('aria-pressed',String(job === s.job));
       btn.querySelector('.stock').textContent = '×' + s.counts[job];
     });
     get('result').hidden = !s.outcome;
     if (s.outcome) {
-      get('resultTitle').textContent = s.outcome === 'win' ? 'Home sweet home!' : 'Try the crossing again';
+      const won = s.outcome === 'win';
+      const lastLevel = s.levelIndex === levels.length - 1;
+      get('resultTitle').textContent = won ? 'Home sweet home!' : 'Try the crossing again';
       get('resultBody').textContent = s.saved + ' of ' + s.total + ' Bufos made it home.';
+      get('again').textContent = won ? 'Replay level' : 'Try again';
+      get('nextLevel').hidden = !won || lastLevel;
     }
   }
   game.init(get('world'),refresh);
@@ -48,6 +81,7 @@
   get('speed').onclick = () => game.setSpeed();
   get('sound').onclick = () => game.toggleSound();
   get('restart').onclick = get('again').onclick = () => game.restart();
+  get('nextLevel').onclick = () => game.loadLevel(state.levelIndex + 1);
   document.querySelectorAll('[data-job]').forEach(btn => btn.onclick = () => game.setJob(btn.dataset.job));
   const guide = get('guide');
   let resume = false;

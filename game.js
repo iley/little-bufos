@@ -2,9 +2,8 @@
   'use strict';
 
   const WIDTH = 960, HEIGHT = 360, GROUND = 251;
-  const SPAWN = 88, GAP = 398, FAR_BANK = 487, EXIT = 865;
-  const TOTAL = 20, GOAL = 15;
-  const supplies = { builder: 3, blocker: 4, jumper: 5 };
+  const SPAWN = 88, EXIT = 865;
+  let levelIndex = 0, level = window.BufoLevels[0], gaps;
   const names = { builder: 'Builder', blocker: 'Blocker', jumper: 'Jumper' };
   const namesBufo = ['Pip','Moss','Dot','Fern','Bean','Roo','Fig','Bud','Bram','Pea','Rue','Sprig','Kit','Bo','Ivy','Puck','Nim','Pipkin','Twig','Sol'];
 
@@ -13,7 +12,7 @@
   walkers.src = 'assets/walkers.png';
   const spriteRow = { builder: 1, blocker: 2, jumper: 3 };
   let canvas, ctx, background, notify = () => {}, state, frogs, marks, particles;
-  let clock = 0, lastTime = 0, nextSpawn = 0, spawned = 0, bridge = 0;
+  let clock = 0, lastTime = 0, nextSpawn = 0, spawned = 0;
   let cursor = null, audio, frame = 0;
 
   function emit() { notify({ ...state, counts: { ...state.counts } }); }
@@ -25,11 +24,12 @@
 
   function restart() {
     const sound = state?.sound ?? false;
-    state = { paused: true, speed: 1, sound, job: 'builder', counts: { ...supplies },
-      saved: 0, total: TOTAL, goal: GOAL, lost: 0, outcome: null };
-    frogs = []; marks = []; particles = []; spawned = 0; bridge = 0; clock = 0;
+    state = { paused: true, speed: 1, sound, job: level.supplies.builder ? 'builder' : 'jumper', levelIndex, counts: { ...level.supplies },
+      saved: 0, total: level.total, goal: level.goal, lost: 0, outcome: null };
+    frogs = []; marks = []; particles = []; spawned = 0; clock = 0;
     cursor = null; nextSpawn = 1.35;
-    for (const x of [104, 132, 160, 198, 226, 269, 296, 337]) spawn(x);
+    gaps = level.gaps.map(gap => ({ ...gap, built: 0, triggered: false, lowering: 0 }));
+    for (const x of level.start) spawn(x);
     emit(); draw();
   }
 
@@ -78,36 +78,58 @@
     frog.x += dx;
     if (frog.x < SPAWN - 5) { frog.x = SPAWN - 5; frog.dir = 1; }
     if (frog.x > EXIT) { finish(frog, true); return; }
-    const edge = GAP + bridge;
-    if (bridge >= FAR_BANK - GAP || frog.dir < 0 || frog.x < edge - 2 || frog.x >= FAR_BANK) return;
-    if (frog.job === 'builder') {
-      frog.motion = 'build'; frog.x = edge - 2;
-    } else if (frog.job === 'jumper') {
-      frog.motion = 'jump'; frog.vy = -164;
-      sparkle(frog.x, GROUND - 2, '#ddd797', 4); pip(180, 400);
-    } else if (frog.x > edge + 1) {
-      frog.motion = 'fall'; frog.vy = 0;
+    for (const gap of gaps) {
+      if (gap.kind === 'drawbridge' && !gap.triggered && (old - gap.lever) * (frog.x - gap.lever) <= 0) {
+        gap.triggered = true;
+        label(frog, 'Drawbridge lowering');
+        pip(320, 740);
+      }
+      const edge = gap.left + gap.built;
+      if (edge >= gap.right || frog.x >= gap.right || frog.x < edge - 2) continue;
+      if (frog.dir > 0 && frog.job === 'builder' && gap.kind === 'timber') {
+        frog.motion = 'build'; frog.x = edge - 2; frog.gap = gap;
+      } else if (frog.dir > 0 && frog.job === 'jumper') {
+        frog.motion = 'jump'; frog.vy = -164;
+        sparkle(frog.x, GROUND - 2, '#ddd797', 4); pip(180, 400);
+      } else if (frog.x > edge + 1) {
+        frog.motion = 'fall'; frog.vy = 0;
+      }
+      break;
     }
   }
 
   function tick(dt) {
     clock += dt;
-    if (clock >= nextSpawn && spawned < TOTAL) { spawn(SPAWN); nextSpawn += 1.45; }
+    for (const gap of gaps) {
+      if (!gap.triggered || gap.lowering === 1) continue;
+      gap.lowering = Math.min(1, gap.lowering + dt / 1.8);
+      if (gap.lowering === 1) {
+        gap.built = gap.right - gap.left;
+        pip(410, 620);
+      }
+    }
+    if (clock >= nextSpawn && spawned < level.total) { spawn(SPAWN); nextSpawn += 1.45; }
     for (const frog of frogs) {
       frog.anim += dt;
       switch (frog.motion) {
         case 'walk': updateWalker(frog, dt); break;
         case 'build': {
-          const previous = Math.floor(bridge / 8);
-          bridge = Math.min(FAR_BANK - GAP, bridge + 30 * dt);
-          frog.x = GAP + bridge - 2;
-          if (previous !== Math.floor(bridge / 8)) sparkle(frog.x + 3, GROUND - 2, '#eab675', 3);
-          if (bridge === FAR_BANK - GAP) { frog.motion = 'walk'; frog.x = FAR_BANK; }
+          const gap = frog.gap;
+          const previous = Math.floor(gap.built / 8);
+          gap.built = Math.min(gap.right - gap.left, gap.built + 30 * dt);
+          frog.x = gap.left + gap.built - 2;
+          if (previous !== Math.floor(gap.built / 8)) sparkle(frog.x + 3, GROUND - 2, '#eab675', 3);
+          if (gap.left + gap.built >= gap.right) { frog.motion = 'walk'; frog.x = gap.right; }
           break;
         }
         case 'jump':
           frog.x += 105 * dt; frog.vy += 320 * dt; frog.y += frog.vy * dt;
-          if (frog.y >= GROUND) { frog.y = GROUND; frog.motion = 'walk'; sparkle(frog.x, GROUND, '#c2d97e', 4); }
+          if (frog.y >= GROUND) {
+            frog.y = GROUND;
+            const overGap = gaps.some(gap => frog.x > gap.left + gap.built && frog.x < gap.right);
+            frog.motion = overGap ? 'fall' : 'walk';
+            if (!overGap) sparkle(frog.x, GROUND, '#c2d97e', 4);
+          }
           break;
         case 'fall':
           frog.x += 10 * dt; frog.vy += 185 * dt; frog.y += frog.vy * dt;
@@ -116,9 +138,9 @@
       }
     }
     frogs = frogs.filter(f => f.motion !== 'done');
-    if (state.lost > TOTAL - GOAL || (spawned === TOTAL && !frogs.length)) {
-      state.outcome = state.saved >= GOAL ? 'win' : 'lose';
-    } else if (state.saved >= GOAL && spawned === TOTAL && frogs.every(f => f.motion === 'block')) {
+    if (state.lost > level.total - level.goal || (spawned === level.total && !frogs.length)) {
+      state.outcome = state.saved >= level.goal ? 'win' : 'lose';
+    } else if (state.saved >= level.goal && spawned === level.total && frogs.every(f => f.motion === 'block')) {
       state.outcome = 'win';
     }
     if (state.outcome) { state.paused = true; emit(); }
@@ -154,8 +176,9 @@
     } else {
       if (frog.motion === 'build' || frog.job === job) { label(frog, names[frog.job]); return; }
       if (!state.counts[job]) { label(frog, 'No uses left'); return; }
-      if (job !== 'blocker' && (frog.x >= FAR_BANK || bridge >= FAR_BANK - GAP)) {
-        label(frog, frog.x >= FAR_BANK ? 'Already across' : 'Bridge complete'); return;
+      if (job !== 'blocker' && !gaps.some(gap => frog.x < gap.right &&
+          gap.left + gap.built < gap.right && (job !== 'builder' || gap.kind === 'timber'))) {
+        label(frog, 'No crossing ahead'); return;
       }
       state.counts[job]--;
       frog.job = job; frog.motion = job === 'blocker' ? 'block' : 'walk';
@@ -177,13 +200,35 @@
     ctx.restore();
   }
 
-  function drawBridge() {
-    for (let x = GAP; x < GAP + bridge; x += 8) {
-      const w = Math.min(8, GAP + bridge - x);
+  function drawBridge(gap) {
+    if (gap.kind === 'drawbridge') {
+      // The deck swings up from the water to meet the near bank.
+      ctx.save();
+      ctx.translate(gap.right, GROUND);
+      ctx.rotate(-(1 - gap.lowering) * Math.PI * .44);
+      const width = gap.right - gap.left;
+      ctx.fillStyle = '#533c3b'; ctx.fillRect(-width, 0, width, 7);
+      for (let x = -width; x < 0; x += 8) {
+        ctx.fillStyle = '#c28e63'; ctx.fillRect(x, 0, 7, 4);
+        ctx.fillStyle = '#ecc598'; ctx.fillRect(x, 0, 7, 1);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(gap.lever, GROUND);
+      ctx.fillStyle = '#594747'; ctx.fillRect(-9, -5, 18, 5);
+      const tip = gap.triggered ? 7 : -7;
+      ctx.lineWidth = 3; ctx.strokeStyle = '#f7d99b'; ctx.beginPath();
+      ctx.moveTo(0,-5); ctx.lineTo(tip,-18); ctx.stroke();
+      ctx.fillStyle = gap.triggered ? '#a4e19a' : '#ff956a'; ctx.fillRect(tip-4,-23,8,7);
+      ctx.restore();
+      return;
+    }
+    for (let x = gap.left; x < gap.left + gap.built; x += 8) {
+      const w = Math.min(8, gap.left + gap.built - x);
       ctx.fillStyle = '#513d38'; ctx.fillRect(x, GROUND, w, 7);
       ctx.fillStyle = '#b4784c'; ctx.fillRect(x, GROUND, Math.min(7,w), 4);
       ctx.fillStyle = '#e7aa65'; ctx.fillRect(x, GROUND, Math.min(7,w), 1);
-      if ((x-GAP)%24 === 0) { ctx.fillStyle = '#70513e'; ctx.fillRect(x,GROUND+4,3,10); }
+      if ((x-gap.left)%24 === 0) { ctx.fillStyle = '#70513e'; ctx.fillRect(x,GROUND+4,3,10); }
     }
   }
 
@@ -197,7 +242,7 @@
 
   function draw() {
     if (!ctx) return;
-    ctx.drawImage(background,0,0); drawBridge();
+    ctx.drawImage(background,0,0); gaps.forEach(drawBridge);
     frogs.forEach(drawFrog);
     for (const p of particles) { ctx.fillStyle = p.color; ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2); }
     const hover = !state.outcome && pick(cursor);
@@ -237,16 +282,24 @@
       canvas = target; canvas.width = WIDTH; canvas.height = HEIGHT;
       ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
       background = document.createElement('canvas'); background.width = WIDTH; background.height = HEIGHT;
-      window.drawLandscape(background.getContext('2d'));
       notify = onChange;
       canvas.onpointermove = event => { cursor = point(event); };
       canvas.onpointerleave = () => { cursor = null; };
       canvas.onpointerdown = assign;
-      lastTime = performance.now(); restart(); frame = requestAnimationFrame(loop);
+      lastTime = performance.now(); this.loadLevel(0); frame = requestAnimationFrame(loop);
+    },
+    loadLevel(index) {
+      if (!Number.isInteger(index) || !window.BufoLevels[index]) return;
+      levelIndex = index;
+      level = window.BufoLevels[index];
+      const brush = background.getContext('2d');
+      if (level.scene === 'sunset') window.drawLandscape(brush);
+      else window.drawTrailScene(brush, level);
+      restart();
     },
     togglePause() { if (!state.outcome) { state.paused = !state.paused; emit(); } },
     restart,
-    setJob(id) { if (Object.hasOwn(supplies,id) && !state.outcome) { state.job = id; emit(); } },
+    setJob(id) { if (Object.hasOwn(level.supplies,id) && !state.outcome) { state.job = id; emit(); } },
     setSpeed() { state.speed = state.speed % 3 + 1; emit(); },
     toggleSound() { state.sound = !state.sound; pip(440,660); emit(); }
   };
