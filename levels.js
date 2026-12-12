@@ -32,5 +32,24 @@ window.BufoLevels = [
       { left: 246, right: 538, y: 286 }
     ],
     gaps: [{ left: 160, right: 246, y: 286, kind: 'timber' }]
+  },
+  {
+    title: 'Lanternwood Lookout', scene: 'canopy', total: 15, goal: 13,
+    spawnY: 299, exitX: 865, exitY: 105,
+    supplies: { builder: 2, blocker: 2, jumper: 3 },
+    start: [126, 212, 318, 399, 482, 535, 587, 644],
+    platforms: [
+      { left: 0, right: 768, y: 299 },
+      { left: 220, right: 422, y: 203 },{ left: 508, right: 738, y: 203 },
+      { left: 240, right: 586, y: 105 },{ left: 702, right: 960, y: 105 }
+    ],
+    ladders: [
+      { x: 690, bottom: 299, top: 203, exitDir: -1 },
+      { x: 275, bottom: 203, top: 105, exitDir: 1 }
+    ],
+    gaps: [
+      { left: 422, right: 508, y: 203, kind: 'drawbridge', lever: 382, hingeLeft: true },
+      { left: 586, right: 702, y: 105, kind: 'timber' }
+    ]
   }
 ];
