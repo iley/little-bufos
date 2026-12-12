@@ -12,5 +12,15 @@ window.BufoLevels = [
     supplies: { builder: 0, blocker: 2, jumper: 2 },
     start: [110, 150, 195, 234, 270, 304, 332, 362],
     gaps: [{ left: 392, right: 480, kind: 'drawbridge', lever: 511 }]
+  },
+  {
+    title: 'Switchback Quarry', scene: 'quarry', total: 18, goal: 16,
+    hint: 'Turn an island Bufo back to the lever. Hold the near flock and bridge the wide shaft.',
+    supplies: { builder: 1, blocker: 2, jumper: 0 },
+    start: [106, 144, 182, 223, 263, 466, 502, 544],
+    gaps: [
+      { left: 312, right: 392, kind: 'drawbridge', lever: 448 },
+      { left: 594, right: 734, kind: 'timber' }
+    ]
   }
 ];
