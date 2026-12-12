@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191822"><title>Little Bufos · Sunset Crossing</title>
+<link rel="icon" href="assets/mascot.png"><link rel="stylesheet" href="style.css">
+<script defer src="landscape.js"></script><script defer src="game.js"></script><script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="top wrap">
+<div class="brand"><img src="assets/mascot.png" alt=""><h1>Little Bufos</h1></div>
+<nav aria-label="Game options"><button id="guideBtn"><span data-icon="book"></span><span>Field guide</span></button><button class="iconBtn" id="sound" aria-label="Turn sound on" title="Turn sound on"><span data-icon="mute"></span></button></nav>
+</div></header>
+<main class="wrap">
+<section class="console" aria-labelledby="lvl">
+<div class="hud"><div class="level"><span class="overline"><i></i>LEVEL 01</span><h2 id="lvl">Sunset Crossing</h2></div>
+<div class="stats"><div><span class="mini"><b data-icon="frog"></b>FLOCK</span><strong>20</strong></div><div><span class="mini"><b data-icon="flag"></b>GOAL</span><strong>15</strong></div><div><span class="mini"><b data-icon="home"></b>RESCUED</span><strong class="green" id="saved">00</strong></div></div></div>
+<div class="stage"><canvas id="world" width="960" height="360" aria-label="Sunset Crossing. Select a job below, then click a Bufo to assign it."></canvas>
+<div id="result" hidden><div class="resultBox"><span data-icon="flag"></span><h2 id="resultTitle"></h2><p id="resultBody"></p><button id="again">Play again</button></div></div></div>
+<div class="transport"><div class="transportBtns"><button id="play"><span data-icon="play"></span><span id="playText">Play</span></button><button id="speed" title="Change game speed"><span data-icon="fast"></span><span id="rate">1×</span></button><span class="divider"></span><button id="restart"><span data-icon="restart"></span><span>Restart</span></button></div>
+<span id="status"><i></i><span>Paused</span></span></div>
+</section>
+<section class="jobPanel" aria-labelledby="jobTitle"><div class="jobHead"><h2 id="jobTitle"><span data-icon="case"></span>Job kit</h2><p>Pick a job, then click a Bufo to assign it.</p></div>
+<div class="jobs">
+<button class="job active" data-job="builder" aria-pressed="true"><img src="assets/builder.png" alt=""><span class="jobCopy"><strong>Builder</strong><small>Builds a bridge</small></span><span class="stock">×3</span></button>
+<button class="job" data-job="blocker" aria-pressed="false"><img src="assets/blocker.png" alt=""><span class="jobCopy"><strong>Blocker</strong><small>Turns Bufos around</small></span><span class="stock">×4</span></button>
+<button class="job" data-job="jumper" aria-pressed="false"><img src="assets/jumper.png" alt=""><span class="jobCopy"><strong>Jumper</strong><small>Leaps across gaps</small></span><span class="stock">×5</span></button>
+</div></section>
+</main>
+<dialog id="guide"><div class="guideHead"><h2>Field guide</h2><button class="iconBtn" id="close" aria-label="Close field guide">×</button></div><p>Guide at least 15 of the 20 Bufos to the flag at the cottage. Press Play to send them on their way. You can pause while assigning jobs.</p>
+<div class="guideRow"><img src="assets/builder.png" alt=""><p><b>Builder</b>Give a Bufo a hammer before it reaches the ravine. Its bridge lets the whole flock cross.</p></div><div class="guideRow"><img src="assets/blocker.png" alt=""><p><b>Blocker</b>Turn passing Bufos around. Click the blocker again with this job selected to let it walk.</p></div><div class="guideRow"><img src="assets/jumper.png" alt=""><p><b>Jumper</b>Give one Bufo the ability to leap the gap.</p></div><button id="gotIt">Got it</button></dialog>
+</body></html>
