@@ -116,12 +116,13 @@
       }
     }
     for (const gap of gaps) {
-      if (gap.y !== frog.y || complete(gap)) continue;
-      if (gap.kind === 'drawbridge' && !gap.triggered && crosses(old, frog.x, gap.lever)) {
+      if (complete(gap)) continue;
+      if (gap.kind === 'drawbridge' && !gap.triggered && frog.y === (gap.leverY ?? gap.y) && crosses(old, frog.x, gap.lever)) {
         gap.triggered = true;
         label(frog, 'Drawbridge lowering');
         pip(320, 740);
       }
+      if (gap.y !== frog.y) continue;
       const edge = frog.dir > 0 ? gap.left + gap.fromLeft : gap.right - gap.fromRight;
       if (!crosses(old, frog.x, edge - frog.dir)) continue;
       if (frog.job === 'builder' && gap.kind === 'timber') {
@@ -252,9 +253,23 @@
 
   function drawBridge(gap) {
     if (gap.kind === 'drawbridge') {
+      const hinge = gap.hingeLeft ? gap.left : gap.right;
+      const leverY = gap.leverY ?? gap.y;
+      if (leverY !== gap.y) {
+        // A visible cable connects controls on different floors to their winch.
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(gap.lever, leverY + 3);
+        ctx.lineTo(gap.lever, leverY + 12);
+        ctx.lineTo(hinge, gap.y + 12);
+        ctx.lineTo(hinge, gap.y + 3);
+        ctx.lineWidth = 3; ctx.strokeStyle = '#584a53'; ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = '#d7a478'; ctx.stroke();
+        ctx.restore();
+      }
       // The deck swings up from the water to meet the near bank.
       ctx.save();
-      ctx.translate(gap.hingeLeft ? gap.left : gap.right, gap.y);
+      ctx.translate(hinge, gap.y);
       if (gap.hingeLeft) ctx.scale(-1, 1);
       ctx.rotate(-(1 - gap.lowering) * Math.PI * .44);
       const width = gap.right - gap.left;
@@ -265,7 +280,7 @@
       }
       ctx.restore();
       ctx.save();
-      ctx.translate(gap.lever, gap.y);
+      ctx.translate(gap.lever, leverY);
       ctx.fillStyle = '#594747'; ctx.fillRect(-9, -5, 18, 5);
       const tip = gap.triggered ? 7 : -7;
       ctx.lineWidth = 3; ctx.strokeStyle = '#f7d99b'; ctx.beginPath();

@@ -51,5 +51,20 @@ window.BufoLevels = [
       { left: 422, right: 508, y: 203, kind: 'drawbridge', lever: 382, hingeLeft: true },
       { left: 586, right: 702, y: 105, kind: 'timber' }
     ]
+  },
+  {
+    title: 'Tidebell Harbor', scene: 'harbor', total: 18, goal: 17,
+    spawnY: 138, exitX: 870, exitY: 138,
+    supplies: { builder: 1, blocker: 2, jumper: 1 },
+    start: [118, 226, 352, 462, 514, 555, { x: 221, y: 272 },{ x: 278, y: 272 },{ x: 328, y: 272 }],
+    platforms: [
+      { left: 0, right: 610, y: 138 },{ left: 756, right: 960, y: 138 },
+      { left: 158, right: 350, y: 272 },{ left: 436, right: 543, y: 272 }
+    ],
+    ladders: [{ x: 495, bottom: 272, top: 138, exitDir: 1 }],
+    gaps: [
+      { left: 350, right: 436, y: 272, kind: 'timber' },
+      { left: 610, right: 756, y: 138, kind: 'drawbridge', lever: 464, leverY: 272, hingeLeft: true }
+    ]
   }
 ];

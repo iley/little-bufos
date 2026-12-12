@@ -194,10 +194,14 @@
         box(pole+2,floor-28,5,1,'#ffdb86');
       }
     }
-    if (cavern) grotto(); else lookout();
-    for (const platform of level.platforms) {
-      const left=Math.round(platform.left/2),right=Math.round(platform.right/2),y=Math.round(platform.y/2);
-      if (cavern) stone(left,right,y); else deck(left,right,y);
+    if (level.scene === 'harbor') {
+      window.paintHarbor({ box, polygon, random }, level);
+    } else {
+      if (cavern) grotto(); else lookout();
+      for (const platform of level.platforms) {
+        const left=Math.round(platform.left/2),right=Math.round(platform.right/2),y=Math.round(platform.y/2);
+        if (cavern) stone(left,right,y); else deck(left,right,y);
+      }
     }
     lodge(44,Math.round(level.spawnY/2),false);
     lodge(Math.round(level.exitX/2),Math.round(level.exitY/2),true);
