@@ -115,11 +115,22 @@
     else if (/^[123]$/.test(key)) jobs[Number(key) - 1].click();
   });
   let resume = false;
-  get('guideBtn').onclick = () => {
+  function openGuide() {
     resume = !state.paused && !state.outcome;
     if (resume) game.togglePause();
     guide.showModal();
-  };
+  }
+  get('guideBtn').onclick = openGuide;
   get('close').onclick = get('gotIt').onclick = () => guide.close();
   guide.addEventListener('close', () => { if (resume && state.paused && !state.outcome) game.togglePause(); });
+
+  // Saved scores identify returning players from before the guide opened automatically.
+  let firstVisit = !best.some(score => score > 0);
+  try { firstVisit = firstVisit && !localStorage.getItem('bufos.guideSeen'); }
+  catch { /* Storage may be disabled. */ }
+  if (firstVisit) {
+    openGuide();
+    try { localStorage.setItem('bufos.guideSeen', '1'); }
+    catch { /* The guide will appear again on reload. */ }
+  }
 })();
